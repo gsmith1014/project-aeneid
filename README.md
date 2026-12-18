@@ -8,5 +8,4 @@ A one-page website for Analytics 4 Life (A4L), written for potential partners an
 - Content uses only non-confidential material: no financials, fundraising details, deal terms or named partnerships.
 
 ## Before launch
-- Replace the placeholder `partners@example.com` contact links in `index.html`.
 - Confirm usage rights for the stock photography.
