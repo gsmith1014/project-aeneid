@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Analytics 4 Life: A living model for human health</title>
+<meta name="description" content="Analytics 4 Life builds foundation models of human physiology, starting with the heart. We partner with founders, device makers, drug developers and health systems to turn living signals into clinical insight.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="assets/logo/a4l-mark-white.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============ A4L design tokens (from the investor deck) ============ */
+:root{
+  --black:#000;
+  --ink:#1d1d1f;
+  --paper:#f5f5f0;
+  --paper-2:#e4e4df;
+  --white:#f5f5f7;
+  --grey:#8e8e93;
+  --grey-2:#6e6e73;
+  --grey-3:#48484a;
+  --hair:rgba(255,255,255,.12);
+  --hair-ink:rgba(29,29,31,.12);
+  --blue:#2997ff;        /* accent on dark */
+  --blue-ink:#0a66e8;    /* accent on light */
+  --teal:#30d5c8;
+  --orange:#ff9f0a;
+  --purple:#bf9bff;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,monospace;
+  --max:1280px;
+  --gut:clamp(20px,4vw,56px);
+  --ease:cubic-bezier(.2,.7,.1,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+#model{overflow:hidden}
+body{background:var(--black);color:var(--white);font-family:var(--sans);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 var(--gut)}
+
+/* type */
+.label{font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--grey)}
+.label b{color:var(--blue);font-weight:500}
+.d1,.d2,.d3{font-weight:700;letter-spacing:-.045em;line-height:.96}
+.d1{font-size:clamp(52px,8.4vw,124px)}
+.d2{font-size:clamp(40px,6vw,88px)}
+.d3{font-size:clamp(30px,3.6vw,52px);letter-spacing:-.035em;line-height:1.02}
+.mute{color:var(--grey-3)}
+.on-light .mute{color:#a1a1a4}
+.blue{color:var(--blue)}
+.body-l{font-size:clamp(18px,1.5vw,21px);line-height:1.5;color:var(--grey);max-width:620px;letter-spacing:-.01em}
+.body-l strong{color:var(--white);font-weight:500}
+.on-light{background:var(--paper);color:var(--ink)}
+.on-light .label{color:var(--grey-2)}
+.on-light .body-l{color:var(--grey-2)}
+.on-light .body-l strong{color:var(--ink)}
+.on-light .blue{color:var(--blue-ink)}
+section{position:relative}
+.pad{padding:clamp(100px,14vw,180px) 0}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 26px;border-radius:999px;font-size:16px;font-weight:600;letter-spacing:-.01em;transition:transform .4s var(--ease),background .3s,color .3s,border-color .3s;white-space:nowrap}
+.btn svg{width:16px;height:16px;transition:transform .4s var(--ease)}
+.btn:hover svg{transform:translateX(3px)}
+.btn-blue{background:var(--blue);color:#fff}
+.btn-blue:hover{background:#4aa8ff}
+.btn-line{border:1px solid rgba(255,255,255,.28);color:var(--white)}
+.btn-line:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.on-light .btn-line{border-color:rgba(29,29,31,.25);color:var(--ink)}
+.on-light .btn-line:hover{border-color:var(--ink);background:rgba(29,29,31,.04)}
+.on-light .btn-blue{background:var(--blue-ink)}
+
+/* ============ nav ============ */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(0,0,0,.72);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-color:var(--hair)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px}
+.nav .logo img{height:22px;width:auto}
+.nav ul{display:flex;gap:34px;list-style:none;font-size:14px;color:var(--grey)}
+.nav ul a{transition:color .2s}
+.nav ul a:hover{color:#fff}
+.nav .btn{height:38px;padding:0 18px;font-size:14px}
+
+/* ============ hero ============ */
+.hero{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#000}
+.hero-media{position:absolute;inset:0}
+.hero-media img{position:absolute;right:0;top:0;height:100%;width:62%;object-fit:cover;object-position:72% 30%;transform:scale(1.08);opacity:0;transition:transform 2.6s var(--ease),opacity 1.6s ease}
+.loaded .hero-media img{transform:scale(1);opacity:1}
+.hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 38%,rgba(0,0,0,.55) 52%,transparent 70%),linear-gradient(0deg,#000 6%,transparent 38%)}
+.hero .wrap{position:relative;width:100%;padding-top:120px}
+.hero h1{max-width:720px;font-size:clamp(48px,6.2vw,96px)}
+.hero h1 span{display:block}
+.hero .body-l{margin:26px 0 34px;max-width:500px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.monitor{position:relative;margin-top:48px;border-top:1px solid var(--hair);padding:18px 0 26px}
+.monitor-head{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.monitor-head .label{font-size:11px}
+.livedot{display:inline-flex;align-items:center;gap:8px}
+.livedot i{width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 12px var(--blue);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.25}}
+.readouts{display:flex;gap:28px}
+.readouts span{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--grey)}
+.readouts b{color:var(--white);font-weight:500;margin-left:6px}
+#ecg{display:block;width:100%;height:96px;margin-top:8px}
+
+/* hero stagger */
+.rise{opacity:0;transform:translateY(28px);transition:opacity 1.1s var(--ease),transform 1.1s var(--ease)}
+.loaded .rise{opacity:1;transform:none}
+.loaded .rise:nth-child(2){transition-delay:.12s}
+.loaded .rise:nth-child(3){transition-delay:.24s}
+.loaded .rise:nth-child(4){transition-delay:.36s}
+.loaded .rise:nth-child(5){transition-delay:.5s}
+
+/* ============ reveal ============ */
+.rv{opacity:0;transform:translateY(40px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.rv-d1{transition-delay:.08s}.rv-d2{transition-delay:.16s}.rv-d3{transition-delay:.24s}.rv-d4{transition-delay:.32s}
+
+/* ============ thesis: scroll-lit statement ============ */
+.statement{font-size:clamp(34px,5.2vw,76px);font-weight:700;letter-spacing:-.045em;line-height:1.02;max-width:1150px}
+.statement .w{color:#2a2a2c;transition:color .35s}
+.statement .w.lit{color:var(--white)}
+.statement .w.hl.lit{color:var(--blue)}
+.layers3{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(70px,9vw,120px)}
+.layer{border-top:1px solid var(--grey-3);padding-top:22px}
+.layer .label{font-size:11px}
+.layer h3{font-size:clamp(24px,2.2vw,32px);font-weight:700;letter-spacing:-.03em;margin:12px 0 6px}
+.layer p{color:var(--grey);font-size:15px}
+.layer.us{border-color:var(--blue)}
+.layer.us .label{color:var(--blue)}
+
+/* ============ problem ============ */
+.problem-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:clamp(40px,7vw,120px);align-items:end;margin-top:20px}
+.big63{font-size:clamp(140px,22vw,320px);font-weight:700;letter-spacing:-.065em;line-height:.82;color:var(--blue-ink);margin:40px 0 24px;font-variant-numeric:tabular-nums}
+.problem-grid .cap{font-size:clamp(18px,1.6vw,22px);letter-spacing:-.015em;max-width:460px;color:var(--ink)}
+.stat-list{list-style:none}
+.stat-list li{border-top:1px solid var(--hair-ink);padding:22px 0}
+.stat-list li:last-child{border-bottom:1px solid var(--hair-ink)}
+.stat-list b{display:block;font-size:clamp(34px,3.4vw,48px);font-weight:700;letter-spacing:-.045em;line-height:1}
+.stat-list span{display:block;margin-top:8px;color:var(--grey-2);font-size:15px}
+.src{margin-top:56px;font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:#a1a1a4}
+
+/* ============ photo band ============ */
+.band{height:min(92vh,880px);overflow:hidden;display:flex;align-items:flex-end}
+.band .bg{position:absolute;inset:-8% 0;background-size:cover;background-position:72% center;will-change:transform}
+.band::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.45) 45%,rgba(0,0,0,0) 75%),linear-gradient(0deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,0) 55%)}
+.band .wrap{position:relative;z-index:1;padding-bottom:clamp(60px,8vw,110px);width:100%}
+.band h2{max-width:900px}
+
+/* ============ heart ============ */
+.heart-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(30px,6vw,100px);align-items:center}
+.heart-img{position:relative}
+.heart-img img{width:100%;max-width:560px;margin:0 auto;animation:pulse 2.4s var(--ease) infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}8%{transform:scale(1.025)}16%{transform:scale(1)}24%{transform:scale(1.012)}34%{transform:scale(1)}}
+.heart-img::after{content:"";position:absolute;inset:20% 15%;background:radial-gradient(closest-side,rgba(41,151,255,.18),transparent);z-index:-1;filter:blur(20px)}
+.systems{list-style:none;margin-top:48px}
+.systems li{display:grid;grid-template-columns:48px 1fr 1.3fr;gap:16px;align-items:baseline;padding:20px 0;border-top:1px solid var(--hair)}
+.systems li:last-child{border-bottom:1px solid var(--hair)}
+.systems .n{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.systems h4{font-size:19px;font-weight:600;letter-spacing:-.02em}
+.systems p{color:var(--grey);font-size:14px}
+
+/* ============ engine ============ */
+.engine-top{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(30px,6vw,100px);align-items:end}
+.three{display:flex;align-items:flex-end;gap:26px}
+.three b{font-size:clamp(140px,16vw,230px);font-weight:700;letter-spacing:-.06em;line-height:.8;color:var(--blue)}
+.three p{color:var(--grey);font-size:16px;max-width:280px;padding-bottom:10px}
+.three p strong{color:var(--white);font-weight:500}
+.pipeline{display:grid;grid-template-columns:repeat(5,1fr);margin-top:clamp(70px,9vw,120px);position:relative}
+.pipeline::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:var(--grey-3)}
+.pipeline::after{content:"";position:absolute;top:0;left:0;height:1px;width:var(--fill,0%);background:var(--blue);transition:width 1.8s var(--ease)}
+.pipeline.in{--fill:100%}
+.pipeline div{padding:24px 20px 0 0}
+.pipeline .n{font-family:var(--mono);font-size:12px;color:var(--blue)}
+.pipeline h4{font-size:20px;font-weight:700;letter-spacing:-.025em;margin:10px 0 4px}
+.pipeline p{color:var(--grey);font-size:14px}
+.clearances{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,24px);margin-top:clamp(70px,9vw,120px)}
+.clr{background:#0d0d0e;border:1px solid #1c1c1e;border-radius:28px;padding:36px 32px 32px;display:flex;flex-direction:column;align-items:flex-start;transition:transform .6s var(--ease),border-color .4s}
+.clr:hover{transform:translateY(-6px);border-color:#2c2c2e}
+.ring{width:112px;height:112px;position:relative;margin-bottom:28px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:7}
+.ring .tr{stroke:#1f1f21}
+.ring .pr{stroke:var(--c,var(--blue));stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;transition:stroke-dashoffset 1.8s var(--ease)}
+.clr.in .pr{stroke-dashoffset:0}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:24px;font-weight:700;letter-spacing:-.04em}
+.clr h4{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.clr p{color:var(--grey);font-size:15px;margin-top:6px}
+.pill{display:inline-block;margin-top:22px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:var(--c,var(--blue));color:#000;font-weight:500}
+
+/* ============ layers we own ============ */
+.own{margin-top:clamp(90px,12vw,160px)}
+.own-table{margin-top:48px;border-top:1px solid var(--hair)}
+.own-row{display:grid;grid-template-columns:220px 1fr auto;gap:24px;align-items:center;padding:24px 0;border-bottom:1px solid var(--hair);transition:background .3s}
+.own-row h4{font-size:clamp(24px,2.4vw,34px);font-weight:700;letter-spacing:-.04em}
+.own-row p{color:var(--grey);font-size:15px}
+.own-row.dim h4{color:var(--grey-3)}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;padding:7px 12px;border-radius:999px;white-space:nowrap}
+.tag.a4l{background:var(--blue);color:#fff}
+.tag.out{border:1px solid var(--grey-3);color:var(--grey)}
+
+/* ============ devices carousel ============ */
+.devices{overflow:hidden}
+.dev-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap}
+.arrows{display:flex;gap:10px}
+.arrows button{width:48px;height:48px;border-radius:50%;border:1px solid var(--grey-3);background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .3s,border-color .3s}
+.arrows button:hover{background:#1c1c1e;border-color:var(--grey)}
+.arrows svg{width:18px;height:18px}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-top:56px;padding:0 var(--gut) 10px;scroll-padding-left:var(--gut)}
+.track::-webkit-scrollbar{display:none}
+@media (min-width:1280px){.track{padding-left:calc((100vw - var(--max))/2 + var(--gut));scroll-padding-left:calc((100vw - var(--max))/2 + var(--gut))}}
+.dev{flex:0 0 clamp(280px,30vw,400px);scroll-snap-align:start;border-radius:28px;overflow:hidden;position:relative;aspect-ratio:4/5;background:#111}
+.dev img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.dev:hover img{transform:scale(1.05)}
+.dev::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.8),transparent 55%)}
+.dev figcaption{position:absolute;left:28px;right:28px;bottom:26px;z-index:1}
+.dev .label{color:rgba(255,255,255,.7);font-size:11px}
+.dev h4{font-size:28px;font-weight:700;letter-spacing:-.035em;margin-top:6px}
+.track .spacer{flex:0 0 1px}
+
+/* ============ hub & spoke ============ */
+.hub-wrap{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:auto auto auto;gap:18px;margin-top:clamp(60px,8vw,100px);position:relative}
+.spoke{border:1px solid #1c1c1e;background:#0a0a0b;border-radius:24px;padding:30px;transition:border-color .4s,transform .6s var(--ease)}
+.spoke:hover{border-color:var(--c);transform:translateY(-4px)}
+.spoke .label{color:var(--c);font-size:11px}
+.spoke h4{font-size:24px;font-weight:700;letter-spacing:-.03em;margin:12px 0 8px}
+.spoke p{color:var(--grey);font-size:15px}
+.spoke .st{margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey-2)}
+.s-find{grid-column:1;grid-row:1;--c:var(--orange)}
+.s-diag{grid-column:3;grid-row:1;--c:var(--blue)}
+.s-mon{grid-column:1;grid-row:3;--c:var(--teal)}
+.s-treat{grid-column:3;grid-row:3;--c:var(--purple)}
+.core{grid-column:2;grid-row:1 / 4;display:grid;place-items:center;position:relative}
+.orb{width:min(100%,320px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;position:relative;background:radial-gradient(circle at 50% 40%,#0f2440,#000 70%);border:1px solid rgba(41,151,255,.35)}
+.orb::before,.orb::after{content:"";position:absolute;inset:-22px;border-radius:50%;border:1px dashed rgba(41,151,255,.25);animation:spin 40s linear infinite}
+.orb::after{inset:-50px;border-style:solid;border-color:rgba(255,255,255,.06);animation-duration:70s;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb img{width:84px;margin:0 auto 14px}
+.orb .label{font-size:10px;color:var(--white)}
+.orb small{display:block;margin-top:6px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--grey);text-transform:uppercase}
+.flows{grid-column:1 / 4;grid-row:2;display:flex;justify-content:space-between;gap:20px;padding:0 6px}
+.flows p{font-size:14px;color:var(--grey)}
+.flows b{color:var(--white);font-weight:600}
+.flywheel{margin-top:56px;display:flex;flex-wrap:wrap;gap:10px 18px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--grey)}
+.flywheel i{color:var(--blue);font-style:normal}
+
+/* ============ founders ============ */
+.founders{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.founders .copy{padding:clamp(100px,12vw,160px) clamp(24px,5vw,80px) clamp(80px,10vw,140px) max(var(--gut),calc((100vw - var(--max))/2 + var(--gut)))}
+.founders .photo{position:relative;overflow:hidden}
+.founders .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% center}
+.founders h2{font-size:clamp(40px,4.8vw,76px)}
+.steps{list-style:none;margin-top:56px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:56px 1fr;gap:10px;padding:20px 0;border-top:1px solid var(--hair-ink)}
+.steps li:last-child{border-bottom:1px solid var(--hair-ink)}
+.steps .n{font-family:var(--mono);font-size:12px;color:var(--blue-ink);padding-top:6px}
+.steps h4{font-size:22px;font-weight:700;letter-spacing:-.03em}
+.steps p{color:var(--grey-2);font-size:15px;margin-top:2px}
+.founders .cta{margin-top:44px}
+
+/* ============ partners ============ */
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:clamp(60px,8vw,100px);border:1px solid #1c1c1e;border-radius:28px;overflow:hidden}
+.stage{padding:32px 28px;border-right:1px solid #1c1c1e;position:relative;background:#050505}
+.stage:last-child{border-right:0}
+.stage .label{font-size:11px;color:var(--c)}
+.stage h4{font-size:22px;font-weight:700;letter-spacing:-.03em;margin:12px 0 6px}
+.stage p{color:var(--grey);font-size:14px}
+.stage .st{display:inline-block;margin-top:20px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:6px 10px;border-radius:999px;border:1px solid var(--c);color:var(--c)}
+.stage.live{background:linear-gradient(180deg,rgba(41,151,255,.12),#050505 70%)}
+.stage.live .st{background:var(--blue);color:#fff;border-color:var(--blue)}
+.who{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:clamp(70px,9vw,120px)}
+.who article{border-radius:24px;overflow:hidden;background:#0d0d0e;border:1px solid #1c1c1e;display:flex;flex-direction:column;transition:transform .6s var(--ease)}
+.who article:hover{transform:translateY(-6px)}
+.who .ph{aspect-ratio:4/3;overflow:hidden}
+.who .ph img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.who article:hover .ph img{transform:scale(1.06)}
+.who .tx{padding:26px 24px 28px}
+.who .label{font-size:10px;color:var(--blue)}
+.who h4{font-size:21px;font-weight:700;letter-spacing:-.03em;margin:10px 0 8px;line-height:1.15}
+.who p{color:var(--grey);font-size:14px}
+
+/* ============ horizons ============ */
+.hz{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:clamp(70px,9vw,120px);align-items:start}
+.h{border-top:2px solid var(--c);padding-top:22px}
+.h:nth-child(1){--c:var(--blue)}
+.h:nth-child(2){--c:var(--orange)}
+.h:nth-child(3){--c:var(--purple)}
+.h .label{font-size:11px;color:var(--c)}
+.h h4{font-size:24px;font-weight:700;letter-spacing:-.03em;margin:10px 0 18px}
+.h b{display:block;font-size:clamp(64px,7.4vw,112px);font-weight:700;letter-spacing:-.06em;line-height:.9;color:var(--c)}
+.h p{color:var(--grey);font-size:14px;margin-top:14px;max-width:300px}
+.h .pill{background:transparent;border:1px solid var(--c);color:var(--c)}
+.h:nth-child(1){padding-top:22px}
+.hz .h:nth-child(2){margin-bottom:0}
+
+/* ============ bench ============ */
+.bench{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,3vw,48px);margin-top:64px}
+.bench div{border-top:1px solid var(--hair-ink);padding-top:22px}
+.bench .n{font-family:var(--mono);font-size:12px;color:var(--blue-ink)}
+.bench h4{font-size:24px;font-weight:700;letter-spacing:-.03em;margin:10px 0 6px}
+.bench p{color:var(--grey-2);font-size:15px}
+
+/* ============ closing ============ */
+.close{min-height:100svh;display:flex;align-items:center;overflow:hidden}
+.close .bg{position:absolute;inset:0}
+.close .bg img{position:absolute;right:0;top:0;height:100%;width:62%;object-fit:cover;object-position:30% center}
+.close .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#000 38%,rgba(0,0,0,.55) 60%,rgba(0,0,0,.15) 100%)}
+.close .wrap{position:relative;width:100%}
+.close .lockup{height:26px;width:auto;margin-bottom:56px}
+.close .body-l{margin:32px 0 44px;max-width:480px}
+
+footer{border-top:1px solid var(--hair);padding:40px 0 48px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+footer img{height:20px;width:auto}
+footer p{font-size:12px;color:var(--grey-2)}
+footer nav{display:flex;gap:24px;font-size:13px;color:var(--grey)}
+footer nav a:hover{color:#fff}
+
+/* ============ responsive ============ */
+@media (max-width:1024px){
+  .nav ul{display:none}
+  .problem-grid,.heart-grid,.engine-top{grid-template-columns:1fr}
+  .heart-img img{max-width:380px}
+  .who{grid-template-columns:repeat(2,1fr)}
+  .stages{grid-template-columns:repeat(2,1fr)}
+  .stage:nth-child(2){border-right:0}
+  .stage:nth-child(-n+2){border-bottom:1px solid #1c1c1e}
+  .founders{grid-template-columns:1fr}
+  .founders .photo{min-height:70vh;order:-1}
+  .founders .copy{padding:90px var(--gut)}
+  .close .bg img{width:100%;opacity:.55}
+}
+@media (max-width:760px){
+  .layers3,.clearances,.hz,.bench,.pipeline{grid-template-columns:1fr}
+  .pipeline{gap:0}
+  .pipeline div{padding:22px 0;border-bottom:1px solid var(--grey-3)}
+  .pipeline::before,.pipeline::after{display:none}
+  .systems li{grid-template-columns:40px 1fr}
+  .systems p{grid-column:2}
+  .own-row{grid-template-columns:1fr auto}
+  .own-row p{grid-column:1 / -1;order:3}
+  .hub-wrap{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+  .core{grid-column:1 / 3;grid-row:1;padding:60px 0}
+  .orb{width:min(70vw,260px)}
+  .s-find{grid-column:1;grid-row:2}.s-diag{grid-column:2;grid-row:2}
+  .s-mon{grid-column:1;grid-row:3}.s-treat{grid-column:2;grid-row:3}
+  .flows{grid-column:1 / 3;grid-row:4;flex-direction:column}
+  .who,.stages{grid-template-columns:1fr}
+  .stage{border-right:0;border-bottom:1px solid #1c1c1e}
+  .readouts{display:none}
+  .hero-media img{width:100%;object-position:72% center}
+  .hero-media::after{background:linear-gradient(0deg,#000 38%,rgba(0,0,0,.5) 70%,rgba(0,0,0,.2))}
+}
+@media (max-width:520px){
+  .hub-wrap{grid-template-columns:1fr}
+  .core,.flows{grid-column:1}
+  .s-find,.s-diag,.s-mon,.s-treat{grid-column:1;grid-row:auto}
+  .btn{height:48px;padding:0 22px;font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv,.rise{opacity:1;transform:none}
+  .hero-media img{opacity:1;transform:none}
+  .ring .pr{stroke-dashoffset:0}
+  .statement .w{color:var(--white)}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Analytics 4 Life home"><img src="assets/logo/a4l-lockup-white.png" alt="Analytics 4 Life"></a>
+    <ul>
+      <li><a href="#thesis">Thesis</a></li>
+      <li><a href="#platform">Platform</a></li>
+      <li><a href="#model">Model</a></li>
+      <li><a href="#founders">Founders</a></li>
+      <li><a href="#partners">Partners</a></li>
+    </ul>
+    <a class="btn btn-blue" href="#contact">Get in touch</a>
+  </div>
+</header>
+
+<main>
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-media">
+    <img src="assets/img/hero-runner.jpg" srcset="assets/img/hero-runner-sm.jpg 1000w, assets/img/hero-runner.jpg 2000w" sizes="(max-width:760px) 100vw, 70vw" alt="A runner in motion, her body traced by flowing lines of signal">
+  </div>
+  <div class="wrap">
+    <p class="label rise">Foundation models for human physiology</p>
+    <h1 class="d1 rise" style="margin-top:22px"><span>A living model</span><span>for human health.</span><span class="mute">Starting with the heart.</span></h1>
+    <p class="body-l rise">We turn the signals the body already gives off into clinical insight. Then we build companies on that insight with the founders and partners who can take it furthest.</p>
+    <div class="cta rise">
+      <a class="btn btn-blue" href="#founders">Build with us <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a class="btn btn-line" href="#partners">Partner with us</a>
+    </div>
+    <div class="monitor rise" aria-hidden="true">
+      <div class="monitor-head">
+        <span class="label livedot"><i></i>Live signal · ECG × PPG, synchronized</span>
+        <div class="readouts"><span>HR<b id="bpm">64</b></span><span>SIGNAL<b>3D ECG</b></span><span>PULSE<b>PPG</b></span></div>
+      </div>
+      <canvas id="ecg"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ============ THESIS ============ -->
+<section class="pad" id="thesis">
+  <div class="wrap">
+    <p class="label rv">01 · The thesis</p>
+    <p class="statement" id="statement" style="margin-top:34px">Medicine reads the code and the snapshot. No one models the living system. <span class="hl-group">We build the foundation models for that layer.</span></p>
+    <div class="layers3">
+      <div class="layer rv"><p class="label">Genome</p><h3>The code</h3><p>What could happen.</p></div>
+      <div class="layer rv rv-d1"><p class="label">Imaging</p><h3>The snapshot</h3><p>What the body looked like, once.</p></div>
+      <div class="layer us rv rv-d2"><p class="label">Physiology · our layer</p><h3>The living system</h3><p>How the body is working, beat by beat.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PROBLEM ============ -->
+<section class="on-light pad" id="problem">
+  <div class="wrap">
+    <p class="label rv">02 · The problem</p>
+    <div class="problem-grid">
+      <div>
+        <h2 class="d2 rv" style="margin-top:26px">Disease hides<br>until it’s too late.</h2>
+        <div class="big63 rv" data-count="63" data-suffix="%">63%</div>
+        <p class="cap rv">of healthy-feeling 40–54-year-olds already have a form of subclinical heart disease.</p>
+      </div>
+      <ul class="stat-list">
+        <li class="rv"><b data-count="46" data-suffix="%">46%</b><span>of US adults wear a heart sensor, with no way to see what it means clinically</span></li>
+        <li class="rv rv-d1"><b data-count="32.7" data-dec="1" data-suffix=" days">32.7 days</b><span>average wait to see a cardiologist in the US</span></li>
+        <li class="rv rv-d2"><b data-count="22" data-suffix="M">22M</b><span>Americans live in counties with no cardiologist</span></li>
+        <li class="rv rv-d3"><b data-count="1.8" data-dec="1" data-prefix="US$" data-suffix="T">US$1.8T</b><span>projected annual US cardiovascular cost by 2050</span></li>
+      </ul>
+    </div>
+    <p class="src">Sources: PESA study, Circulation 2015 · AMN Healthcare 2025 · Khan et al., cardiology deserts · AHA 2024 projection</p>
+  </div>
+</section>
+
+<!-- ============ BAND ============ -->
+<section class="band" aria-label="Signals everywhere">
+  <div class="bg" data-parallax style="background-image:url(assets/img/run-pier.jpg)"></div>
+  <div class="wrap">
+    <p class="label rv" style="color:rgba(255,255,255,.7)">The opportunity</p>
+    <h2 class="d2 rv" style="margin-top:20px">Every heartbeat is a signal.<br><span style="color:rgba(255,255,255,.55)">Almost none become insight.</span></h2>
+  </div>
+</section>
+
+<!-- ============ HEART ============ -->
+<section class="pad" id="heart">
+  <div class="wrap heart-grid">
+    <div class="heart-img rv"><img src="assets/img/heart.jpg" srcset="assets/img/heart-sm.jpg 1000w, assets/img/heart.jpg 2000w" sizes="(max-width:1024px) 380px, 40vw" alt="A rendered human heart, its surface formed of fine points of light"></div>
+    <div>
+      <p class="label rv">03 · Why start with the heart</p>
+      <h2 class="d2 rv" style="margin-top:26px">One organ.<br><span class="mute">A window into five systems.</span></h2>
+      <ul class="systems">
+        <li class="rv"><span class="n">01</span><h4>Pump function</h4><p>Ejection fraction · filling pressure</p></li>
+        <li class="rv rv-d1"><span class="n">02</span><h4>Vessels</h4><p>Arterial stiffness · blood pressure · coronary disease</p></li>
+        <li class="rv rv-d2"><span class="n">03</span><h4>Lungs</h4><p>Breathing · pulmonary pressure</p></li>
+        <li class="rv rv-d3"><span class="n">04</span><h4>Nervous system</h4><p>Heart-rate variability · blood pressure</p></li>
+        <li class="rv rv-d4"><span class="n">05</span><h4>Electrical system</h4><p>Rhythm and conduction</p></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLATFORM ============ -->
+<section class="pad" id="platform" style="padding-top:0">
+  <div class="wrap">
+    <div class="engine-top">
+      <div>
+        <p class="label rv">04 · The platform</p>
+        <h2 class="d2 rv" style="margin-top:26px">One engine.<br>Every signal.<br><span class="mute">Many products.</span></h2>
+      </div>
+      <div class="three rv"><b>3</b><p><strong>FDA clearances to date.</strong> Each one reused the labels, features and delivery path of the last, so the platform compounds.</p></div>
+    </div>
+
+    <div class="pipeline rv" id="pipeline">
+      <div><span class="n">01</span><h4>Labels</h4><p>Signals matched to gold-standard cath and imaging</p></div>
+      <div><span class="n">02</span><h4>Signals</h4><p>Any ECG, PPG or biosignal</p></div>
+      <div><span class="n">03</span><h4>Features</h4><p>Thousands of physiological measures</p></div>
+      <div><span class="n">04</span><h4>Algorithms</h4><p>White-box and explainable</p></div>
+      <div><span class="n">05</span><h4>Delivery</h4><p>Through FDA clearance, coding and payment</p></div>
+    </div>
+
+    <div class="clearances">
+      <article class="clr rv" style="--c:var(--blue)">
+        <div class="ring"><svg viewBox="0 0 112 112"><circle class="tr" cx="56" cy="56" r="48"/><circle class="pr" cx="56" cy="56" r="48"/></svg><span>’23</span></div>
+        <h4>Coronary artery disease</h4><p>A non-invasive office test, with no radiation, no exercise and no contrast.</p><span class="pill">FDA cleared 2023</span>
+      </article>
+      <article class="clr rv rv-d1" style="--c:var(--blue)">
+        <div class="ring"><svg viewBox="0 0 112 112"><circle class="tr" cx="56" cy="56" r="48"/><circle class="pr" cx="56" cy="56" r="48"/></svg><span>’24</span></div>
+        <h4>Pulmonary hypertension</h4><p>A second indication, built on the same engine and the same labels.</p><span class="pill">FDA cleared 2024</span>
+      </article>
+      <article class="clr rv rv-d2" style="--c:var(--teal)">
+        <div class="ring"><svg viewBox="0 0 112 112"><circle class="tr" cx="56" cy="56" r="48"/><circle class="pr" cx="56" cy="56" r="48"/></svg><span>’26</span></div>
+        <h4>Heart-failure pressure</h4><p>A third clearance, and proof that the engine keeps delivering.</p><span class="pill">FDA cleared 2026</span>
+      </article>
+    </div>
+
+    <div class="own">
+      <p class="label rv">What we’ve built</p>
+      <h2 class="d3 rv" style="margin-top:20px">We own the layers that are hardest to copy.</h2>
+      <div class="own-table">
+        <div class="own-row dim rv"><h4>Products</h4><p>Diagnostics · consumer health · monitoring · therapeutics</p><span class="tag out">Spin-outs &amp; partners</span></div>
+        <div class="own-row rv"><h4>Engine</h4><p>Our end-to-end algorithm development, delivery and ways of working</p><span class="tag a4l">A4L owns</span></div>
+        <div class="own-row rv"><h4>Model</h4><p>A physiological understanding of the heart that informs intervention and treatment</p><span class="tag a4l">A4L owns</span></div>
+        <div class="own-row rv"><h4>Data</h4><p>Signal sets labeled against cardiac catheterization and imaging</p><span class="tag a4l">A4L owns</span></div>
+        <div class="own-row dim rv"><h4>Signals</h4><p>Any ECG, PPG or biosignal, from any device</p><span class="tag out">Partners bring</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DEVICES ============ -->
+<section class="devices pad" style="padding-top:0" aria-label="Devices">
+  <div class="wrap dev-head">
+    <div>
+      <p class="label rv">05 · Transferability</p>
+      <h2 class="d2 rv" style="margin-top:26px">Not tied to<br><span class="mute">one device.</span></h2>
+      <p class="body-l rv" style="margin-top:24px">The same recipe can run wherever a heartbeat is captured: on the wrist, on the finger, on the chest or on the skin.</p>
+    </div>
+    <div class="arrows rv">
+      <button type="button" data-dir="-1" aria-label="Previous"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 8H3M7 4L3 8l4 4"/></svg></button>
+      <button type="button" data-dir="1" aria-label="Next"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></button>
+    </div>
+  </div>
+  <div class="track" id="track">
+    <figure class="dev"><img loading="lazy" src="assets/img/ring-sm.jpg" alt="A smart ring resting on stone"><figcaption><p class="label">Ring · PPG</p><h4>On the finger</h4></figcaption></figure>
+    <figure class="dev"><img loading="lazy" src="assets/img/watch-dusk-sm.jpg" alt="A woman checking her smartwatch at dusk"><figcaption><p class="label">Watch · ECG + PPG</p><h4>On the wrist</h4></figcaption></figure>
+    <figure class="dev"><img loading="lazy" src="assets/img/patch-arm-sm.jpg" alt="A sensor patch on an upper arm, read by a phone"><figcaption><p class="label">Patch · Biosignal</p><h4>On the skin</h4></figcaption></figure>
+    <figure class="dev"><img loading="lazy" src="assets/img/strap-run-sm.jpg" alt="A trail runner wearing a chest strap"><figcaption><p class="label">Chest strap · ECG</p><h4>On the chest</h4></figcaption></figure>
+    <figure class="dev"><img loading="lazy" src="assets/img/band-towel-sm.jpg" alt="A fitness band on a wrist after a workout"><figcaption><p class="label">Band · PPG</p><h4>Every day</h4></figcaption></figure>
+    <figure class="dev"><img loading="lazy" src="assets/img/watch-gym-sm.jpg" alt="A man checking his watch in the gym"><figcaption><p class="label">Watch · ECG + PPG</p><h4>In training</h4></figcaption></figure>
+    <div class="spacer"></div>
+  </div>
+</section>
+
+<!-- ============ MODEL ============ -->
+<section class="pad" id="model" style="border-top:1px solid var(--hair)">
+  <div class="wrap">
+    <p class="label rv">06 · The model · Hub and spoke</p>
+    <h2 class="d2 rv" style="margin-top:26px">One platform. Many markets.<br><span class="mute">One compounding vision.</span></h2>
+    <div class="hub-wrap">
+      <article class="spoke s-find rv"><p class="label">Find</p><h4>Consumer health</h4><p>Heart-health insight from the wearables people already own.</p><p class="st">In the foundry</p></article>
+      <article class="spoke s-diag rv rv-d1"><p class="label">Diagnose</p><h4>CorVista Health</h4><p>A fast, non-invasive office test for heart disease, built on A4L.</p><p class="st">FDA cleared · commercial</p></article>
+      <div class="core rv"><div class="orb"><div><img src="assets/logo/a4l-mark-white.png" alt=""><p class="label">Development engine</p><small>Engine · model · data</small></div></div></div>
+      <div class="flows rv"><p><b>→ Out to every company:</b> IP, data, engine</p><p><b>← Back to the hub:</b> new data, joint IP, shared success</p></div>
+      <article class="spoke s-mon rv"><p class="label">Monitor</p><h4>Monitoring</h4><p>Software that reads more from the cardiac monitors already in use.</p><p class="st">In the foundry</p></article>
+      <article class="spoke s-treat rv rv-d1"><p class="label">Treat</p><h4>Therapeutics</h4><p>Physiological insight to find the right patients and measure response.</p><p class="st">In the foundry</p></article>
+    </div>
+    <div class="flywheel rv">More data <i>›</i> Better models <i>›</i> New products <i>›</i> More users <i>›</i> More data</div>
+  </div>
+</section>
+
+<!-- ============ FOUNDERS ============ -->
+<section class="on-light founders" id="founders">
+  <div class="copy">
+    <p class="label rv">07 · For founders</p>
+    <h2 class="d2 rv" style="margin-top:26px">Top founders build on our platform.</h2>
+    <p class="body-l rv" style="margin-top:26px">Most health-tech founders spend years building labeled data, regulatory muscle and a team before they can test an idea. <strong>Our foundry gives you all three on day one.</strong></p>
+    <ol class="steps">
+      <li class="rv"><span class="n">01</span><div><h4>Recruit</h4><p>Academics and entrepreneurs from top institutions</p></div></li>
+      <li class="rv"><span class="n">02</span><div><h4>Incubate</h4><p>On A4L data, engine and team</p></div></li>
+      <li class="rv"><span class="n">03</span><div><h4>Co-create</h4><p>New IP, developed and owned together</p></div></li>
+      <li class="rv"><span class="n">04</span><div><h4>Spin out</h4><p>Launch a company that raises its own round</p></div></li>
+      <li class="rv"><span class="n">05</span><div><h4>Scale</h4><p>Grow with an ecosystem and a partner bench behind you</p></div></li>
+    </ol>
+    <div class="cta rv">
+      <a class="btn btn-blue" href="#contact">Bring us your idea <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+    </div>
+  </div>
+  <div class="photo"><img loading="lazy" src="assets/img/watch-gym.jpg" alt="An athlete checking the watch on his wrist"></div>
+</section>
+
+<!-- ============ PARTNERS ============ -->
+<section class="pad" id="partners">
+  <div class="wrap">
+    <p class="label rv">08 · For partners</p>
+    <h2 class="d2 rv" style="margin-top:26px">Others own a stage.<br><span class="mute">We connect them.</span></h2>
+    <p class="body-l rv" style="margin-top:26px">Today, wearables, office diagnosis, monitoring and therapy each belong to different players. A shared physiological model lets each stage hand off to the next. <strong>We started with the hardest bar, FDA-cleared diagnosis.</strong></p>
+
+    <div class="stages rv">
+      <div class="stage" style="--c:var(--orange)"><p class="label">01 · Find</p><h4>Wearables</h4><p>A wearable flag prompts an office test.</p><span class="st">In development</span></div>
+      <div class="stage live" style="--c:var(--blue)"><p class="label">02 · Diagnose</p><h4>Office diagnosis</h4><p>A diagnosis sets who needs monitoring.</p><span class="st">FDA cleared</span></div>
+      <div class="stage" style="--c:var(--teal)"><p class="label">03 · Monitor</p><h4>Monitoring</h4><p>A change in signal shows response to a drug.</p><span class="st">In development</span></div>
+      <div class="stage" style="--c:var(--purple)"><p class="label">04 · Treat</p><h4>Therapy response</h4><p>Physiology as a biomarker for trials and care.</p><span class="st">Partner programs</span></div>
+    </div>
+
+    <div class="who">
+      <article class="rv"><div class="ph"><img loading="lazy" src="assets/img/watch-stadium-sm.jpg" alt="A woman checking her smartwatch"></div><div class="tx"><p class="label">Device makers</p><h4>Add validated physiological insight</h4><p>Turn the ECG and PPG your devices already capture into clinical meaning.</p></div></article>
+      <article class="rv rv-d1"><div class="ph"><img loading="lazy" src="assets/img/strap-watch-sm.jpg" alt="A runner with a chest strap and watch"></div><div class="tx"><p class="label">Drug &amp; therapy developers</p><h4>Find the right patients, measure response</h4><p>Companion diagnostics, trial support and biomarker discovery.</p></div></article>
+      <article class="rv rv-d2"><div class="ph"><img loading="lazy" src="assets/img/stretch-home-sm.jpg" alt="An older woman stretching at home"></div><div class="tx"><p class="label">Health systems</p><h4>Detect disease earlier, at lower cost</h4><p>Cardiology-grade insight in primary care and in communities without a specialist.</p></div></article>
+      <article class="rv rv-d3"><div class="ph"><img loading="lazy" src="assets/img/patch-phone-sm.jpg" alt="A man reading a sensor patch with his phone"></div><div class="tx"><p class="label">Research institutions</p><h4>Co-create what comes next</h4><p>Pair your clinical expertise with our engine to explore new indications.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ HORIZONS ============ -->
+<section class="pad" style="border-top:1px solid var(--hair)">
+  <div class="wrap">
+    <p class="label rv">09 · The road ahead</p>
+    <h2 class="d2 rv" style="margin-top:26px">Heart first.<br><span class="mute">Then the rest of the body.</span></h2>
+    <div class="hz">
+      <div class="h rv"><p class="label">Horizon 1 · Today</p><h4>The heart</h4><b data-count="612" data-suffix="M">612M</b><p>people living with heart disease worldwide</p><span class="pill">FDA cleared</span></div>
+      <div class="h rv rv-d1"><p class="label">Horizon 2 · Next</p><h4>Cardiometabolic</h4><b data-count="1.4" data-dec="1" data-suffix="B">1.4B</b><p>with high blood pressure, plus sleep apnea, kidney disease and diabetes</p><span class="pill">Same sensors</span></div>
+      <div class="h rv rv-d2"><p class="label">Horizon 3 · Moonshot</p><h4>Brain and beyond</h4><b data-count="3.4" data-dec="1" data-suffix="B">3.4B</b><p>people living with neurological conditions</p><span class="pill">Same engine</span></div>
+    </div>
+    <p class="src" style="color:var(--grey-2)">Global figures: GBD; Lancet Neurology 2024. Counts overlap. Horizons 2 and 3 are research directions, not products.</p>
+  </div>
+</section>
+
+<!-- ============ BENCH ============ -->
+<section class="on-light pad">
+  <div class="wrap">
+    <p class="label rv">10 · The partner bench</p>
+    <h2 class="d2 rv" style="margin-top:26px">A bench of builders.<br><span class="mute">Ready to lead every company we launch.</span></h2>
+    <p class="body-l rv" style="margin-top:26px">Our leaders have built, scaled and sold companies across medtech, pharma and digital health, and they work alongside every founder we back.</p>
+    <div class="bench">
+      <div class="rv"><span class="n">01 · Incubate</span><h4>Shape the concept</h4><p>Partners shape each concept with founders from top institutions.</p></div>
+      <div class="rv rv-d1"><span class="n">02 · Launch</span><h4>Step in to lead</h4><p>Partners step in as interim executives when a company spins out.</p></div>
+      <div class="rv rv-d2"><span class="n">03 · Scale</span><h4>Carry the lessons</h4><p>Partners stay on boards and carry what they learn across the ecosystem.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSE ============ -->
+<section class="close" id="contact">
+  <div class="bg"><img loading="lazy" src="assets/img/stretch-city.jpg" alt=""></div>
+  <div class="wrap">
+    <img class="lockup rv" src="assets/logo/a4l-lockup-white.png" alt="Analytics 4 Life">
+    <h2 class="d1 rv">Decode physiology.<br><span class="blue">Rewrite health.</span></h2>
+    <p class="body-l rv">Whether you’re a founder with an idea or an organization with signals, patients or reach, let’s talk about what we could build together.</p>
+    <div class="cta rv">
+      <!-- TODO: replace partners@example.com with the real contact address or form -->
+      <a class="btn btn-blue" href="mailto:partners@example.com?subject=Founder%20inquiry">I’m a founder <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+      <a class="btn btn-line" href="mailto:partners@example.com?subject=Partnership%20inquiry">I’m a potential partner</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <img src="assets/logo/a4l-lockup-white.png" alt="Analytics 4 Life">
+    <nav aria-label="Footer"><a href="#thesis">Thesis</a><a href="#platform">Platform</a><a href="#founders">Founders</a><a href="#partners">Partners</a><a href="#contact">Contact</a></nav>
+    <p>© 2026 Analytics 4 Life. CorVista Health is A4L’s diagnostics business.</p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => document.body.classList.add('loaded'));
+
+  /* nav */
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('solid', scrollY > 30);
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  /* count-up */
+  const count = el => {
+    const end = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0);
+    const pre = el.dataset.prefix || '', suf = el.dataset.suffix || '';
+    if (reduce) return;
+    const t0 = performance.now(), dur = 1600;
+    const step = t => {
+      const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
+      el.textContent = pre + (end * e).toFixed(dec) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  /* reveal */
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    if (e.target.dataset.count) count(e.target);
+    e.target.querySelectorAll('[data-count]').forEach(count);
+    io.unobserve(e.target);
+  }), {threshold:.18, rootMargin:'0px 0px -6% 0px'});
+  document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+  /* scroll-lit statement */
+  const st = document.getElementById('statement');
+  const words = [];
+  const split = (node, hl) => {
+    [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(tok => {
+          if (!tok) return;
+          if (/^\s+$/.test(tok)) { frag.append(tok); return; }
+          const s = document.createElement('span'); s.className = 'w' + (hl ? ' hl' : ''); s.textContent = tok;
+          frag.append(s); words.push(s);
+        });
+        n.replaceWith(frag);
+      } else split(n, hl || n.classList.contains('hl-group'));
+    });
+  };
+  split(st, false);
+  const lite = () => {
+    const r = st.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (r.height + vh * .35)));
+    const n = Math.round(p * words.length);
+    words.forEach((w, i) => w.classList.toggle('lit', i < n));
+  };
+  if (reduce) words.forEach(w => w.classList.add('lit'));
+  else { addEventListener('scroll', lite, {passive:true}); lite(); }
+
+  /* parallax */
+  const par = document.querySelectorAll('[data-parallax]');
+  const doPar = () => par.forEach(el => {
+    const r = el.parentElement.getBoundingClientRect();
+    const p = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
+    el.style.transform = `translate3d(0,${p * -60}px,0)`;
+  });
+  if (!reduce) { addEventListener('scroll', doPar, {passive:true}); doPar(); }
+
+  /* carousel */
+  const track = document.getElementById('track');
+  document.querySelectorAll('.arrows button').forEach(b => b.addEventListener('click', () => {
+    const card = track.querySelector('.dev');
+    track.scrollBy({left: (+b.dataset.dir) * (card.offsetWidth + 20), behavior: reduce ? 'auto' : 'smooth'});
+  }));
+
+  /* live ECG × PPG monitor */
+  const cv = document.getElementById('ecg'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr,0,0,dpr,0,0); };
+  size(); addEventListener('resize', size);
+  const g = (t, m, s) => Math.exp(-Math.pow((t - m) / s, 2));
+  const ecg = t => .09*g(t,.16,.028) - .12*g(t,.345,.009) + 1*g(t,.375,.011) - .28*g(t,.405,.011) + .2*g(t,.62,.055);
+  const ppg = t => { const u = (t - .1 + 1) % 1; return .75*g(u,.42,.09) + .28*g(u,.66,.07); };
+  const beat = 0.94; // seconds per beat (~64 bpm)
+  const pxPerSec = 150;
+  const start = performance.now();
+  const draw = now => {
+    const tNow = (now - start) / 1000;
+    ctx.clearRect(0, 0, W, H);
+    const head = (tNow * pxPerSec) % (W + 1);
+    const gap = 40;
+    const lines = [
+      {f: ecg, y: H * .42, a: H * .36, c: '41,151,255'},
+      {f: ppg, y: H * .92, a: H * .26, c: '48,213,200'}
+    ];
+    lines.forEach(L => {
+      ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
+      // segments behind the head: newer = brighter
+      for (let x = 0; x < W; x += 2) {
+        const d = (head - x + W) % W;           // distance behind head
+        if (d < gap) continue;                    // erase gap ahead of sweep
+        const age = d / W;
+        const tx = tNow - d / pxPerSec;
+        const tx2 = tNow - (d - 2) / pxPerSec;
+        const y1 = L.y - L.f(((tx / beat) % 1 + 1) % 1) * L.a;
+        const y2 = L.y - L.f(((tx2 / beat) % 1 + 1) % 1) * L.a;
+        ctx.strokeStyle = `rgba(${L.c},${(1 - age) * .95 + .05})`;
+        ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x + 2, y2); ctx.stroke();
+      }
+      const yh = L.y - L.f(((tNow / beat) % 1 + 1) % 1) * L.a;
+      ctx.fillStyle = `rgb(${L.c})`; ctx.shadowColor = `rgb(${L.c})`; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(head, yh, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.shadowBlur = 0;
+    });
+    if (!reduce) requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
