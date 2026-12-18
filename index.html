@@ -309,12 +309,17 @@ section{position:relative}
 .close .wrap{position:relative;width:100%}
 .close .lockup{height:26px;width:auto;margin-bottom:56px}
 .close .body-l{margin:32px 0 44px;max-width:480px}
+.close .info{display:flex;gap:clamp(40px,6vw,88px);flex-wrap:wrap;margin-top:64px;padding-top:28px;border-top:1px solid var(--hair);max-width:560px}
+.close .info .label{margin-bottom:12px}
+.close .info address,.close .info p:not(.label){font-style:normal;font-size:15px;line-height:1.6;color:var(--grey)}
+.close .info a{transition:color .2s}
+.close .info a:hover{color:#fff}
 
 footer{border-top:1px solid var(--hair);padding:40px 0 48px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
 footer img{height:20px;width:auto}
 footer p{font-size:12px;color:var(--grey-2)}
-footer nav{display:flex;gap:24px;font-size:13px;color:var(--grey)}
+footer nav{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:13px;color:var(--grey)}
 footer nav a:hover{color:#fff}
 
 /* ============ responsive ============ */
@@ -638,6 +643,10 @@ footer nav a:hover{color:#fff}
     <div class="cta rv">
       <a class="btn btn-blue" href="mailto:info@analytics4life.com?subject=Founder%20inquiry">I’m a founder <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
       <a class="btn btn-line" href="mailto:info@analytics4life.com?subject=Partnership%20inquiry">I’m a potential partner</a>
+    </div>
+    <div class="info rv">
+      <div><p class="label">Headquarters</p><address>100 King Street West<br>Suite 5600<br>Toronto, ON Canada<br>M5X 1C9</address></div>
+      <div><p class="label">Email</p><p><a href="mailto:info@analytics4life.com">info@analytics4life.com</a></p></div>
     </div>
   </div>
 </section>
