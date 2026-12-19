@@ -229,6 +229,13 @@ section{position:relative}
 .spoke h4{font-size:24px;font-weight:700;letter-spacing:-.03em;margin:12px 0 8px}
 .spoke p{color:var(--grey);font-size:15px}
 .spoke .st{margin-top:18px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey-2)}
+.spoke .out{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:14px;padding-top:14px;border-top:1px solid #1c1c1e;width:100%;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--grey)}
+.spoke .out b{font-weight:500;color:var(--blue);transition:color .2s}
+.spoke .out:hover b{color:#fff}
+.spoke .out svg{width:10px;height:10px;transition:transform .3s var(--ease)}
+.spoke .out:hover svg{transform:translate(2px,-2px)}
+footer p a{color:var(--grey);text-decoration:underline;text-decoration-color:rgba(255,255,255,.2);text-underline-offset:3px;transition:color .2s}
+footer p a:hover{color:#fff}
 .s-find{grid-column:1;grid-row:1;--c:var(--orange)}
 .s-diag{grid-column:3;grid-row:1;--c:var(--blue)}
 .s-mon{grid-column:1;grid-row:3;--c:var(--teal)}
@@ -553,7 +560,7 @@ footer nav a:hover{color:#fff}
     <h2 class="d2 rv" style="margin-top:26px">One platform. Many markets.<br><span class="mute">One compounding vision.</span></h2>
     <div class="hub-wrap">
       <article class="spoke s-find rv"><p class="label">Find</p><h4>Consumer health</h4><p>Heart-health insight from the wearables people already own.</p><p class="st">In the foundry</p></article>
-      <article class="spoke s-diag rv rv-d1"><p class="label">Diagnose</p><h4>CorVista Health</h4><p>A fast, non-invasive office test for heart disease, built on A4L.</p><p class="st">FDA cleared · commercial</p></article>
+      <article class="spoke s-diag rv rv-d1"><p class="label">Diagnose</p><h4>CorVista Health</h4><p>A fast, non-invasive office test for heart disease, built on A4L.</p><p class="st">FDA cleared · commercial</p><a class="out" href="https://www.corvista.com" target="_blank" rel="noopener"><span style="white-space:nowrap">First proof of concept ·</span> <b>corvista.com</b><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4"/></svg></a></article>
       <div class="core rv"><div class="orb"><div><img src="assets/logo/a4l-mark-white.png" alt=""><p class="label">Development engine</p><small>Engine · model · data</small></div></div></div>
       <div class="flows rv"><p><b>→ Out to every company:</b> IP, data, engine</p><p><b>← Back to the hub:</b> new data, joint IP, shared success</p></div>
       <article class="spoke s-mon rv"><p class="label">Monitor</p><h4>Monitoring</h4><p>Software that reads more from the cardiac monitors already in use.</p><p class="st">In the foundry</p></article>
@@ -656,7 +663,7 @@ footer nav a:hover{color:#fff}
   <div class="wrap">
     <img src="assets/logo/a4l-lockup-white.png" alt="Analytics 4 Life">
     <nav aria-label="Footer"><a href="#thesis">Thesis</a><a href="#platform">Platform</a><a href="#founders">Founders</a><a href="#partners">Partners</a><a href="#contact">Contact</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
-    <p>© 2026 Analytics 4 Life. CorVista Health is A4L’s diagnostics business.</p>
+    <p>© 2026 Analytics 4 Life. <a href="https://www.corvista.com" target="_blank" rel="noopener">CorVista Health</a> is A4L’s diagnostics business.</p>
   </div>
 </footer>
 
